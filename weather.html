@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌦️ SkyCast Pro - Weather</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background-size: cover;
+    background-position: center;
+    font-family: Arial, sans-serif;
+    color:white;
+}
+body::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    z-index:-1;
+}
+.container{
+    text-align:center;
+}
+button{
+    margin:5px;
+    padding:8px 12px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+a{
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <header>
+        <h1>🌦️ SkyCast Pro ☁️</h1>
+    </header>
+
+    <main>
+
+        <div id="dateTime" style="margin-bottom:10px; font-weight:bold;"></div>
+
+        <button onclick="toggleUnit()">🌡️ Switch °C / °F</button>
+        <button onclick="toggleMode()">🌙 Toggle Dark Mode</button>
+
+        <div id="loader" style="display:none; font-size:18px; margin:10px;">
+            ⏳ Loading weather data...
+        </div>
+
+        <div class="dashboard">
+            <div id="temp" style="font-size:40px;">--°C</div>
+            <div id="details"></div>
+        </div>
+
+        <canvas id="weatherChart" width="400" height="200"></canvas>
+        <br>
+        <a href="index.html">⬅ Back to Search</a>
+
+    </main>
+</div>
+
+<script>
+
+// ===== Static weather data =====
+const weatherData = {
+    Hyderabad: { temp: 28, desc: "🌤️ Partly Cloudy", humidity: 60, wind: 12, type:"cloudy" },
+    Delhi: { temp: 32, desc: "☀️ Sunny", humidity: 40, wind: 15, type:"sunny" },
+    Mumbai: { temp: 30, desc: "🌧️ Humid", humidity: 75, wind: 10, type:"rainy" },
+    Chennai: { temp: 33, desc: "🔥 Hot", humidity: 55, wind: 20, type:"sunny" },
+    Bangalore: { temp: 26, desc: "🌬️ Cool Breeze", humidity: 65, wind: 14, type:"cloudy" },
+    Kolkata: { temp: 31, desc: "⛈️ Thunderstorms", humidity: 80, wind: 18, type:"thunder" },
+    Pune: { temp: 27, desc: "🌞 Clear Sky", humidity: 50, wind: 9, type:"sunny" },
+    Jaipur: { temp: 34, desc: "🏜️ Dry Heat", humidity: 30, wind: 20, type:"sunny" }
+};
+
+// ===== Forecast data =====
+const forecastData = {
+    Hyderabad: [28,29,30,31,29,27,26],
+    Delhi: [32,33,34,35,34,32,31],
+    Mumbai: [30,31,30,29,28,27,28],
+    Chennai: [33,34,35,36,35,34,33],
+    Bangalore: [26,27,28,27,26,25,24],
+    Kolkata: [31,32,33,34,33,32,31],
+    Pune: [27,28,29,28,27,26,25],
+    Jaipur: [34,35,36,37,36,35,34]
+};
+
+// ===== Background images (ORIGINAL KEPT) =====
+const weatherBackgrounds = {
+    sunny: "https://images.unsplash.com/photo-1501973801540-537f08ccae7b", 
+    rainy: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29",
+    cloudy: "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0",
+    thunder: "https://images.unsplash.com/photo-1500674425229-1c4e1a2d1d8a"
+};
+
+const params = new URLSearchParams(window.location.search);
+let city = params.get("city") || "Hyderabad";
+
+document.getElementById("loader").style.display = "block";
+
+setTimeout(() => {
+
+document.getElementById("loader").style.display = "none";
+
+if(weatherData[city]){
+    const data = weatherData[city];
+
+    document.getElementById("temp").textContent = `${data.temp}°C`;
+
+    document.getElementById("details").innerHTML = `
+        <p>${data.desc}</p>
+        <p>💧 Humidity: ${data.humidity}%</p>
+        <p>🌬️ Wind Speed: ${data.wind} km/h</p>
+    `;
+
+    // ORIGINAL background logic (unchanged)
+    document.body.style.backgroundImage =
+        `url('${weatherBackgrounds[data.type]}')`;
+
+    const ctx = document.getElementById('weatherChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+            datasets: [{
+                label: `${city} Temperature (°C)`,
+                data: forecastData[city],
+                borderColor: '#4facfe',
+                backgroundColor: 'rgba(79,172,254,0.3)',
+                fill: true,
+                tension: 0.3
+            }]
+        }
+    });
+
+} else {
+    document.getElementById("details").textContent = "City data not available.";
+}
+
+},1000);
+
+
+// ===== Date & Time =====
+function updateDateTime(){
+    const now = new Date();
+    document.getElementById("dateTime").textContent =
+        "📅 " + now.toLocaleDateString() +
+        " | ⏰ " + now.toLocaleTimeString();
+}
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+
+// ===== Temperature Toggle =====
+let isCelsius = true;
+
+function toggleUnit(){
+    const data = weatherData[city];
+    if(isCelsius){
+        let f = (data.temp * 9/5) + 32;
+        document.getElementById("temp").textContent = `${f.toFixed(1)}°F`;
+        isCelsius = false;
+    } else {
+        document.getElementById("temp").textContent = `${data.temp}°C`;
+        isCelsius = true;
+    }
+}
+
+
+// ===== Dark Mode (overlay only, not background image) =====
+let darkMode = true;
+
+function toggleMode(){
+    if(darkMode){
+        document.body.style.filter = "brightness(0.7)";
+        darkMode = false;
+    } else {
+        document.body.style.filter = "brightness(1)";
+        darkMode = true;
+    }
+}
+
+</script>
+
+</body>
+</html>

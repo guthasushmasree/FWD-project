@@ -1,0 +1,146 @@
+:root {
+    --primary-color: #4facfe;
+    --secondary-color: #007bff;
+    --text-color: #fff;
+    --accent-color: #ffd700;
+    --glass-bg: rgba(255,255,255,0.15);
+    --shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+                url("https://images.unsplash.com/photo-1501973801540-537f08ccae7b") 
+                no-repeat center center/cover;
+    overflow:hidden;
+}
+
+/* Glass Card Enhanced */
+.container{
+    width:600px;
+    padding:40px;
+    border-radius:25px;
+    background:var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    text-align:center;
+    color:var(--text-color);
+    box-shadow: var(--shadow);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Hover Lift Effect */
+.container:hover{
+    transform: translateY(-10px);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+}
+
+header h1{
+    font-size:36px;
+    margin-bottom:15px;
+    letter-spacing:1px;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+}
+
+/* Input Styling */
+input{
+    width:70%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    outline:none;
+    margin-right:10px;
+    transition:0.3s;
+}
+
+input:focus{
+    box-shadow:0 0 10px var(--primary-color);
+}
+
+/* Button Enhancement */
+button{
+    padding:12px 20px;
+    border-radius:10px;
+    border:none;
+    outline:none;
+    background:var(--primary-color);
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+    transition: all 0.3s ease;
+}
+
+button:hover{
+    background:var(--secondary-color);
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,123,255,0.5);
+}
+
+/* Temperature Glow Effect */
+.temperature{
+    font-size:60px;
+    font-weight:bold;
+    margin-top:20px;
+    color: var(--accent-color);
+    text-shadow: 0 0 15px rgba(255,215,0,0.7);
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* Weather Details */
+.details{
+    margin-top:15px;
+    font-size:18px;
+    opacity:0.9;
+    animation: slideUp 1s ease-in-out;
+}
+
+/* Smooth Fade Animation */
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform: scale(0.9);
+    }
+    to{
+        opacity:1;
+        transform: scale(1);
+    }
+}
+
+/* Slide Animation */
+@keyframes slideUp{
+    from{
+        opacity:0;
+        transform: translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media(max-width:768px){
+    .container{
+        width:90%;
+        padding:25px;
+    }
+
+    .temperature{
+        font-size:45px;
+    }
+
+    input{
+        width:100%;
+        margin-bottom:10px;
+    }
+}
